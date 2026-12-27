@@ -1,4 +1,4 @@
 version: 1
 builder:
   configs:
-  - documentation_targets: [Webhooks, WebhooksStripe, WebhooksGitHub, WebhooksShopify, WebhooksSlack]
+  - documentation_targets: [Webhooks, WebhooksStripe, WebhooksGitHub, WebhooksShopify, WebhooksSlack, WebhooksTesting]

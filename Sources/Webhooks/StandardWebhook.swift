@@ -134,12 +134,7 @@ public struct StandardWebhookSigner: Sendable {
         guard !id.isEmpty, id.utf8.allSatisfy({ (0x21...0x7E).contains($0) && $0 != 0x2E }) else {
             throw .malformed("invalid message id")
         }
-        guard
-            let seconds = Int64(exactly: timestamp.timeIntervalSince1970.rounded(.down)),
-            seconds >= 0
-        else {
-            throw .malformed("invalid timestamp")
-        }
+        let seconds = try timestamp.webhookTimestamp()
         let signatures = keys.authenticationCodes(prefix: "\(id).\(seconds).", body: body)
             .map { "v1," + Data($0).base64EncodedString() }
         return [

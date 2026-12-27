@@ -96,6 +96,16 @@ package struct TimestampTolerance: Sendable {
     }
 }
 
+extension Date {
+    /// Unix time in whole seconds, as signed next to the body.
+    package func webhookTimestamp() throws(WebhookError) -> Int64 {
+        guard let seconds = Int64(exactly: timeIntervalSince1970.rounded(.down)), seconds >= 0 else {
+            throw .malformed("invalid timestamp")
+        }
+        return seconds
+    }
+}
+
 extension Data {
     /// Decodes hexadecimal digits, or returns `nil` if there is anything else.
     package init?(hexadecimal string: some StringProtocol) {

@@ -23,6 +23,7 @@ Verify incoming webhooks and sign outgoing ones, in Swift.
 | `WebhooksGitHub` | `GitHubVerifier` | Not sent by GitHub |
 | `WebhooksShopify` | `ShopifyVerifier` | Not signed by Shopify |
 | `WebhooksSlack` | `SlackVerifier` | Yes |
+| `WebhooksTesting` | `WebhookTestSigner`, to test your handlers | |
 | `WebhooksVapor` | `WebhookMiddleware`, `Request.verifyWebhook` for Vapor 4 | |
 | `WebhooksHummingbird` | `WebhookMiddleware`, `Request.verifyWebhook` for Hummingbird 2 | |
 
@@ -35,7 +36,7 @@ Verify incoming webhooks and sign outgoing ones, in Swift.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Dean151/swift-webhooks.git", from: "0.1.0", traits: ["Vapor"]),
+    .package(url: "https://github.com/Dean151/swift-webhooks.git", from: "0.2.0", traits: ["Vapor"]),
 ],
 targets: [
     .target(
@@ -155,6 +156,42 @@ let verifier = try StandardWebhookVerifier(secrets: [newSecret, oldSecret])
 // Sending: add a signature for each.
 let signer = try StandardWebhookSigner(secrets: [newSecret, oldSecret])
 ```
+
+## Testing your handlers
+
+`WebhooksTesting` signs requests as each sender would. Add it to your test target
+only, and use the same secret as your verifier:
+
+```swift
+import WebhooksTesting
+
+let signer = try WebhookTestSigner.stripe(secret: "whsec_test")
+let headers = try signer.sign(body)
+// Send `body` to your route with these headers: it is accepted.
+
+let old = try signer.sign(body, at: .now - 3600)
+// Refused with .timestampOutOfTolerance.
+```
+
+There is also `.standard`, `.gitHub`, `.shopify` and `.slack`.
+
+## Trying it with a real sender
+
+The `WebhooksDemo` target is a server that prints if each webhook it receives is
+authentic. Put the secrets in a git-ignored `.env` file (see
+`Demo/WebhooksDemo/main.swift`), then:
+
+```sh
+set -a; source .env; set +a; swift run --enable-all-traits WebhooksDemo
+```
+
+The Stripe CLI can forward webhooks to it, and prints the secret to use:
+
+```sh
+stripe listen --forward-to localhost:8080/stripe
+```
+
+The server only listens on your machine, so the other senders need a tunnel.
 
 ## Limits
 

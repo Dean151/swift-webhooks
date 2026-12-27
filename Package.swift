@@ -22,6 +22,7 @@ let package = Package(
         .library(name: "WebhooksGitHub", targets: ["WebhooksGitHub"]),
         .library(name: "WebhooksShopify", targets: ["WebhooksShopify"]),
         .library(name: "WebhooksSlack", targets: ["WebhooksSlack"]),
+        .library(name: "WebhooksTesting", targets: ["WebhooksTesting"]),
         .library(name: "WebhooksVapor", targets: ["WebhooksVapor"]),
         .library(name: "WebhooksHummingbird", targets: ["WebhooksHummingbird"]),
     ],
@@ -43,6 +44,7 @@ let package = Package(
         .target(name: "WebhooksGitHub", dependencies: ["Webhooks"]),
         .target(name: "WebhooksShopify", dependencies: ["Webhooks"]),
         .target(name: "WebhooksSlack", dependencies: ["Webhooks"]),
+        .target(name: "WebhooksTesting", dependencies: ["Webhooks", crypto]),
         .target(
             name: "WebhooksVapor",
             dependencies: [
@@ -60,10 +62,23 @@ let package = Package(
                 .product(name: "NIOFoundationCompat", package: "swift-nio", condition: hummingbird),
             ]
         ),
+        // Needs the `Hummingbird` trait to do anything.
+        .executableTarget(
+            name: "WebhooksDemo",
+            dependencies: [
+                "WebhooksStripe", "WebhooksGitHub", "WebhooksShopify", "WebhooksSlack", "WebhooksHummingbird",
+                .product(name: "Hummingbird", package: "hummingbird", condition: hummingbird),
+            ],
+            path: "Demo/WebhooksDemo"
+        ),
         .testTarget(name: "WebhooksTests", dependencies: ["Webhooks"]),
         .testTarget(
             name: "WebhooksProvidersTests",
             dependencies: ["WebhooksStripe", "WebhooksGitHub", "WebhooksShopify", "WebhooksSlack", crypto]
+        ),
+        .testTarget(
+            name: "WebhooksTestingTests",
+            dependencies: ["WebhooksStripe", "WebhooksGitHub", "WebhooksShopify", "WebhooksSlack", "WebhooksTesting"]
         ),
         .testTarget(
             name: "WebhooksVaporTests",
